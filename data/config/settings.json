@@ -1,0 +1,16 @@
+{
+	# Auto-resolve is offered once (your strength x reputation + allies) is at least this many times the enemy's strength.
+	"fleetReputation_requiredAdvantage":1.5,
+
+	# A win teaches your ships to handle fights this much harder than the one just won (1.2 = 20% harder).
+	"fleetReputation_provenMargin":1.2,
+
+	# How far each win moves a ship's reputation toward what that win proved. 1 = one win is enough.
+	"fleetReputation_gainPerWin":0.5,
+
+	# How much more the flagship counts than another ship of the same strength.
+	"fleetReputation_flagshipWeight":2,
+
+	# Highest reputation a ship can reach.
+	"fleetReputation_max":5,
+}
