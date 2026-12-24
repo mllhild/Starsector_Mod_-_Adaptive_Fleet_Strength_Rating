@@ -1,24 +1,38 @@
 package mllhild.fleetreputation;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
+import com.fs.starfarer.api.impl.campaign.DModManager;
 import com.fs.starfarer.api.util.Misc;
 
 /** Reputation of each player ship, stored in the save by ship id using plain Java types only. */
 public final class FleetReputation {
 
+    /** The settings listed in data/config/LunaSettings.csv. */
+    private static final Set<String> LUNA_SETTINGS = new HashSet<String>(Arrays.asList(
+            "maxGainPerBattle", "fleeLoss", "maxLossPerBattle", "sModBonus", "dModPenalty"));
+
     private static final String DATA_KEY = "mllhild_fleetreputation_ships";
 
     private FleetReputation() {}
 
+    /** The value from LunaLib's settings menu if it has one, otherwise from data/config/settings.json. */
     public static float setting(String name) {
-        return Global.getSettings().getFloat("fleetReputation_" + name);
+        String id = "fleetReputation_" + name;
+        if (LUNA_SETTINGS.contains(name) && Global.getSettings().getModManager().isModEnabled("lunalib")) {
+            Float value = LunaBridge.get(id);
+            if (value != null) return value;
+        }
+        return Global.getSettings().getFloat(id);
     }
 
     @SuppressWarnings("unchecked")
@@ -44,7 +58,9 @@ public final class FleetReputation {
 
     /** Hull damage is left out, so that a fight is rated the same before and after it. */
     public static float strength(FleetMemberAPI member) {
-        return Misc.getMemberStrength(member, false, true, true);
+        float modMult = ReputationMath.modMultiplier(member.getVariant().getSMods().size(),
+                DModManager.getNumDMods(member.getVariant()), setting("sModBonus"), setting("dModPenalty"));
+        return Misc.getMemberStrength(member, false, false, true) * modMult;
     }
 
     /** Average reputation of the player's ships, weighted by ship strength, with extra weight on the flagship. */

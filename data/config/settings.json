@@ -1,4 +1,10 @@
 {
+	# If LunaLib is enabled, its menu replaces the values here for victory, fleeing, defeat, S-mods and D-mods.
+
+	"ruleCommandPackages":[
+		"mllhild.fleetreputation.rulecmd",
+	],
+
 	# Auto-resolve is offered once (your strength x reputation + allies) is at least this many times the enemy's strength.
 	"fleetReputation_requiredAdvantage":1.5,
 
@@ -13,6 +19,13 @@
 
 	# Reputation lost by fleeing from a battle.
 	"fleetReputation_fleeLoss":0.1,
+
+	# How much stronger each S-mod and how much weaker each D-mod makes a ship, in percent of a clean ship's strength.
+	"fleetReputation_sModBonus":10,
+	"fleetReputation_dModPenalty":6.7,
+
+	# Fleet Reputation from which enemy commanders recognize your fleet over the comm link.
+	"fleetReputation_recognizedAt":1.25,
 
 	# How much more the flagship counts than another ship of the same strength.
 	"fleetReputation_flagshipWeight":2,

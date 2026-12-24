@@ -1,9 +1,12 @@
 # Compiles the mod into jars/FleetReputation.jar and runs the tests. Needs a JDK, version 17 or newer.
-param([string]$Game = "$env:USERPROFILE\Desktop\Fractal Softworks\Starsector985rc9")
+param([string]$Game = "$env:USERPROFILE\Desktop\Fractal Softworks\Starsector985rc9", [string]$LunaLib = "$Game\mods\LunaLib")
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $core = Join-Path $Game 'starsector-core'
 $cp = (Get-ChildItem $core -Filter *.jar | ForEach-Object FullName) -join ';'
+$luna = Join-Path $LunaLib 'jars\LunaLib.jar'
+if (-not (Test-Path $luna)) { throw "LunaLib not found at $LunaLib. Pass its folder with -LunaLib." }
+$cp += ";$luna"
 $out = Join-Path $PSScriptRoot 'build'
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory "$out\main", "$out\test" | Out-Null

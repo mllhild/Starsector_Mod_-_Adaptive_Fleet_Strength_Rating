@@ -1,0 +1,8 @@
+fieldID,fieldName,fieldType,defaultValue,secondaryValue,fieldDescription,minValue,maxValue,tab
+fleetReputation_battleHeader,Battles,Header,Reputation per battle,,,,,
+fleetReputation_maxGainPerBattle,Victory,Double,0.05,,"The most Fleet Reputation one won battle can add. 0.05 raises x1.00 to x1.05. Wins your reputation already covers add nothing.",0,1,
+fleetReputation_fleeLoss,Fleeing,Double,0.1,,"Fleet Reputation lost by fleeing from a battle.",0,1,
+fleetReputation_maxLossPerBattle,Defeat,Double,0.25,,"The most Fleet Reputation one lost battle can cost. Losing to an enemy far beyond your reputation costs less.",0,1,
+fleetReputation_modsHeader,Ship mods,Header,Ship strength,,,,,
+fleetReputation_sModBonus,S-mod bonus (%),Double,10,,"How much stronger each S-mod makes a ship, in percent of a clean ship's strength. Applies to both fleets when Fleet Reputation rates a battle. The game's own ratings don't change.",0,100,
+fleetReputation_dModPenalty,D-mod penalty (%),Double,6.7,,"How much weaker each D-mod makes a ship, in percent of a clean ship's strength. Applies to both fleets when Fleet Reputation rates a battle. The game's own ratings don't change.",0,100,

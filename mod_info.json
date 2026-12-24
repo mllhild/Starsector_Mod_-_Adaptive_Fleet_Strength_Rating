@@ -2,7 +2,7 @@
   "id": "mllhild_fleetreputation",
   "name": "Adaptive Fleet Strength Rating",
   "author": "mllhild",
-  "version": { "major": "1", "minor": "0", "patch": "0" },
+  "version": { "major": "1", "minor": "1", "patch": "0" },
   "description": "Winning hard battles earns your ships a Fleet Reputation, which raises your fleet's strength for auto-resolve. Fights your fleet has already proven it can win can be handed to your second-in-command.",
   "gameVersion": "0.98.5a-RC9",
   "jars": [ "jars/FleetReputation.jar" ],

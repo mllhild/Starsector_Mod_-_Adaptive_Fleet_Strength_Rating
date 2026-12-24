@@ -9,16 +9,21 @@ import java.util.List;
 import java.util.Map;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.ModManagerAPI;
 import com.fs.starfarer.api.SettingsAPI;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
 import com.fs.starfarer.api.campaign.CampaignUIAPI;
+import com.fs.starfarer.api.campaign.FactionAPI;
 import com.fs.starfarer.api.campaign.FleetDataAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.SectorAPI;
 import com.fs.starfarer.api.campaign.TextPanelAPI;
 import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
+import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import com.fs.starfarer.api.characters.ImportantPeopleAPI;
+import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
@@ -30,6 +35,8 @@ import com.fs.starfarer.api.impl.campaign.BattleAutoresolverPluginImpl.FleetMemb
 import com.fs.starfarer.api.impl.campaign.FleetEncounterContext;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl;
 import com.fs.starfarer.api.impl.campaign.FleetInteractionDialogPluginImpl.OptionId;
+
+import mllhild.fleetreputation.rulecmd.FleetRepRecognized;
 
 /** Runs the mod against the game's real classes, with stand-ins for the parts only the running game provides. */
 public class ReputationTest {
@@ -63,7 +70,7 @@ public class ReputationTest {
     static FleetMemberAPI ship(String id, float strength, boolean flagship, boolean civilian, boolean ally) {
         return (FleetMemberAPI) stub(FleetMemberAPI.class, "getId", id, "getMemberStrength", strength,
                 "isFlagship", flagship, "isCivilian", civilian, "isAlly", ally, "canBeDeployedForCombat", true,
-                "getVariant", stub(ShipVariantAPI.class));
+                "getVariant", stub(ShipVariantAPI.class, "getSMods", new java.util.LinkedHashSet<String>()));
     }
 
     static CampaignFleetAPI fleet(List<FleetMemberAPI> ships, boolean hostile) {
@@ -97,18 +104,21 @@ public class ReputationTest {
         settings.put("fleetReputation_maxLossPerBattle", 0.25f);
         settings.put("fleetReputation_fleeLoss", 0.1f);
         settings.put("fleetReputation_min", 1f);
-        settings.put("qualityPerDMod", 0.2f);
-        settings.put("qualityPerSMod", 0.3f);
+        settings.put("fleetReputation_sModBonus", 10f);
+        settings.put("fleetReputation_dModPenalty", 6.7f);
+        settings.put("fleetReputation_recognizedAt", 1.25f);
         settings.put("fleetReputation_flagshipWeight", 2f);
         settings.put("fleetReputation_max", 5f);
         Global.setSettings((SettingsAPI) stub(SettingsAPI.class,
                 "getFloat", (Call) a -> settings.getOrDefault(a[0], 0f),
                 "getColor", java.awt.Color.WHITE,
+                "getModManager", stub(ModManagerAPI.class),
                 "getHullModSpec", stub(HullModSpecAPI.class, "hasTag", true)));
         Global.setFactory((com.fs.starfarer.api.FactoryAPI) stub(com.fs.starfarer.api.FactoryAPI.class));
         Global.setSector((SectorAPI) stub(SectorAPI.class,
                 "getPersistentData", saved,
                 "isPaused", true,
+                "getImportantPeople", stub(ImportantPeopleAPI.class, "containsPerson", (Call) a -> importantPeople),
                 "getPlayerFleet", (Call) a -> playerFleet,
                 "getCampaignUI", stub(CampaignUIAPI.class, "getCurrentInteractionDialog", (Call) a -> dialog)));
     }
@@ -159,6 +169,17 @@ public class ReputationTest {
         ships.put(ship.getId(), value);
         saved.put("mllhild_fleetreputation_ships", ships);
     }
+
+    static boolean recognized(String faction, boolean knows, boolean aiCore, final boolean named, final String flag) {
+        importantPeople = named;
+        Object target = stub(CampaignFleetAPI.class, "getFaction", stub(FactionAPI.class, "getId", faction),
+                "knowsWhoPlayerIs", knows, "getCommander", stub(PersonAPI.class, "isAICore", aiCore),
+                "getMemoryWithoutUpdate", stub(MemoryAPI.class, "contains", (Call) a -> a[0].equals(flag)));
+        return new FleetRepRecognized().execute("test",
+                (InteractionDialogAPI) stub(InteractionDialogAPI.class, "getInteractionTarget", target), null, null);
+    }
+
+    static boolean importantPeople;
 
     static float modded(int sMods, int dMods) {
         List<String> d = new ArrayList<String>();
@@ -251,10 +272,21 @@ public class ReputationTest {
         near(1f, FleetReputation.ofPlayerFleet(), "reputation does not fall below 1");
         setReputation(frigate, reputation);
 
-        // S-mods and D-mods, with the game's own settings: 0.12 up and 0.08 down on a pristine ship's 1.2.
-        near(12f, modded(0, 0), "pristine ship strength");
-        near(14.4f, modded(2, 0), "S-mods raise ship strength");
-        near(9.6f, modded(0, 3), "D-mods lower ship strength");
+        near(10f, modded(0, 0), "clean ship strength");
+        near(12f, modded(2, 0), "each S-mod adds 10%");
+        near(7.99f, modded(0, 3), "each D-mod removes 6.7%");
+
+        // Who recognizes the player over the comm link; the threshold is 1.25.
+        setReputation(frigate, 1.2f);
+        check(!recognized("hegemony", true, false, false, null), "a little known fleet is not recognized");
+        setReputation(frigate, 1.25f);
+        check(recognized("hegemony", true, false, false, null), "a reputable fleet is recognized");
+        check(!recognized("hegemony", false, false, false, null), "not recognized while its identity is unknown");
+        check(!recognized("remnant", true, false, false, null), "machines do not recognize it");
+        check(!recognized("hegemony", true, true, false, null), "AI core commanders do not recognize it");
+        check(!recognized("hegemony", true, false, true, null), "named characters keep their own lines");
+        check(!recognized("luddic_church", true, false, false, "$KOLT_armada"), "quest fleets keep their own lines");
+        setReputation(frigate, reputation);
 
         battle = encounter(own, list(ship("weak", 1f, false, false, false)), true, false);
         script.advance(0f);

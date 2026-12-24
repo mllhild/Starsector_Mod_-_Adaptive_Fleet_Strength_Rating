@@ -7,6 +7,11 @@ public final class ReputationMath {
 
     private ReputationMath() {}
 
+    /** Strength of a ship with S-mods and D-mods compared to a clean one. Bonus and penalty are percent per mod. */
+    public static float modMultiplier(int sMods, int dMods, float sModBonus, float dModPenalty) {
+        return Math.max(0.2f, 1f + (sMods * sModBonus - dMods * dModPenalty) / 100f);
+    }
+
     /** The fleet reputation at which auto-resolve is offered against this enemy. */
     public static float required(float own, float allied, float enemy, float requiredAdvantage) {
         if (own <= 0f) return Float.POSITIVE_INFINITY;

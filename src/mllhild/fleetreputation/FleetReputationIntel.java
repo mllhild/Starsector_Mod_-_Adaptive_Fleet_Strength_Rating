@@ -9,14 +9,13 @@ import java.util.Set;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
-import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.intel.BaseIntelPlugin;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.SectorMapAPI;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 
-/** The "Fleet Reputation" entry under "Fleet log" on the intel screen. Never written to the save. */
+/** The "Fleet Reputation" entry in the intel screen's "Fleet" tab, shared with the Fleet Conversations mod. Never written to the save. */
 public class FleetReputationIntel extends BaseIntelPlugin {
 
     public FleetReputationIntel() {
@@ -41,7 +40,7 @@ public class FleetReputationIntel extends BaseIntelPlugin {
     @Override
     public Set<String> getIntelTags(SectorMapAPI map) {
         Set<String> tags = super.getIntelTags(map);
-        tags.add(Tags.INTEL_FLEET_LOG);
+        tags.add("Fleet");
         return tags;
     }
 

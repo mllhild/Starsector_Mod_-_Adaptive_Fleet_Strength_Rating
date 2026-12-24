@@ -1,0 +1,241 @@
+id,trigger,conditions,script,text,options,notes
+fleetrep_hegemony_weaker,OpenCommLink,"$faction.id == hegemony score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""Contact identified as the fleet of $playerName."" The Hegemony $personRank straightens. ""Your engagements are on file, all of them. Reinforcements have been requested accordingly. Over.""
+OR
+""So it's you."" The Hegemony $personRank checks something off-screen and does not seem to like what it says. ""Let the log show we held our post. Over.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_hegemony_stronger,OpenCommLink,"$faction.id == hegemony score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName. COMSEC has a file on you, and it is not a short one. Today it is closed. Power down and surrender. Over.""
+OR
+""All hands, this is $playerName's fleet, so no heroics and no mistakes."" The Hegemony $personRank turns back to you. ""You have earned the full attention of the Hegemony Navy. Surrender or be destroyed.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_hegemony_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == hegemony",,"""Negative. The Hegemony does not stand down for insurrectionists, however well they shoot. Over.""",cutCommLink:Cut the comm link,
+fleetrep_hegemony_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == hegemony",,"""Enough that I was issued a briefing on you. Fleet Command does not write briefings about ordinary raiders."" The $personRank's jaw tightens. ""That is not a compliment. Over.""",cutCommLink:Cut the comm link,
+fleetrep_tritachyon_weaker,OpenCommLink,"$faction.id == tritachyon score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""Your fleet has been matched to our threat database, Captain $playerName."" The Tri-Tachyon $personRank reads a number twice. ""I would like it recorded that this was not in my risk assessment.""
+OR
+""$playerName. Analytics rates an engagement with you as a net loss."" The Tri-Tachyon $personRank gives a brittle smile. ""Perhaps we can both walk away from this quarter in the black?""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_tritachyon_stronger,OpenCommLink,"$faction.id == tritachyon score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""Captain $playerName! Do you know what the bonus is for closing your account? I do.""
+OR
+""Ah, $playerName. Your performance figures are impressive. On behalf of the Tri-Tachyon Corporation, I look forward to acquiring what is left of your assets.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_tritachyon_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == tritachyon",,"""Your request has been reviewed and declined. Abandoning Company property without authorization would be a career-limiting decision.""",cutCommLink:Cut the comm link,
+fleetrep_tritachyon_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == tritachyon",,"""Your last several engagements are a case study. Mandatory viewing, with a quiz."" The $personRank adjusts $hisOrHer collar. ""I passed.""",cutCommLink:Cut the comm link,
+fleetrep_luddic_church_weaker,OpenCommLink,"$faction.id == luddic_church score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""They say the captain $playerName leaves only wreckage behind."" The Luddic $personRank bows $hisOrHer head. ""Then we shall meet Ludd today, and we shall meet Him unafraid.""
+OR
+""I know your name, $playerName. The widows speak it. Do what you came to do; our souls are already in His keeping.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_luddic_church_stronger,OpenCommLink,"$faction.id == luddic_church score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName. Every victory has fed your pride, and pride is a debt that comes due. Repent while you can.""
+OR
+""So this is the fleet of $playerName, of whom so many tales are told. Providence has set you before us, and Providence does not err.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_luddic_church_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == luddic_church",,"""We stand where Ludd has placed us. It is not yours to dismiss us, nor mine to go.""",cutCommLink:Cut the comm link,
+fleetrep_luddic_church_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == luddic_church",,"""That Mammon has made you strong. Strength is the least of the virtues, captain. I will pray for you all the same.""",cutCommLink:Cut the comm link,
+fleetrep_luddic_path_weaker,OpenCommLink,"$faction.id == luddic_path score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""The butcher $playerName!"" The Pather $personRank laughs, too loudly. ""Good. Martyrs are not made by lesser hands.""
+OR
+""We know your ships, $playerName, and we know what they have done. Come, then. We burn together.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_luddic_path_stronger,OpenCommLink,"$faction.id == luddic_path score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName! Your name is read aloud before the faithful, so that they know what to hate. Today it is struck from the list.""
+OR
+""Every machine you have ridden to victory will be broken, $playerName. Ludd has delivered the great sinner to us.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_luddic_path_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == luddic_path",,"""Stand down?"" The $personRank spits. ""There is no down. There is only the Path.""",cutCommLink:Cut the comm link,
+fleetrep_luddic_path_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == luddic_path",,"""That you win, and win, and win. So did the Domain, slave of Moloch. Where is it now?""",cutCommLink:Cut the comm link,
+fleetrep_sindrian_diktat_weaker,OpenCommLink,"$faction.id == sindrian_diktat score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""You are $playerName."" The Diktat $personRank's eyes flick to someone off-screen. ""I am instructed to say that your so-called victories are fabrications. That is all.""
+OR
+""The Lion's Guard assured us you were a rumor."" The Diktat $personRank swallows. ""Glory to the Supreme Executor, who has surely foreseen this.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_sindrian_diktat_stronger,OpenCommLink,"$faction.id == sindrian_diktat score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""The infamous $playerName. The Supreme Executor will enjoy the recording of your defeat. We will edit it for length.""
+OR
+""$playerName! Your degenerate exploits end here. There will be a parade, and you will not be attending.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_sindrian_diktat_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == sindrian_diktat",,"""The Sindrian Diktat does not stand down. The Sindrian Diktat has never stood down. Officially.""",cutCommLink:Cut the comm link,
+fleetrep_sindrian_diktat_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == sindrian_diktat",,"""Nothing! Reports of your victories are prohibited material."" The $personRank lowers $hisOrHer voice. ""...Did you truly win all of those?""",cutCommLink:Cut the comm link,
+fleetrep_persean_league_weaker,OpenCommLink,"$faction.id == persean_league score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""That's $playerName's fleet?"" The League $personRank mutes the line, says something short, and comes back. ""Captain. My crews have homes and families on League worlds. Remember that when this is written up.""
+OR
+""Captain $playerName. Your record precedes you. The League stands together, and others will answer for us if we cannot.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_persean_league_stronger,OpenCommLink,"$faction.id == persean_league score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""Captain $playerName. Half the houses of Kazeron would pay to be the one who beat you. I am honored to be first in line.""
+OR
+""You have made quite a name out here, $playerName. A pity it was made at the expense of free worlds. Strike your colors.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_persean_league_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == persean_league",,"""The League answers to its members, captain, not to you. We will hold.""",cutCommLink:Cut the comm link,
+fleetrep_persean_league_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == persean_league",,"""That no two captains agree on how you do it. I intend to give the League a third opinion.""",cutCommLink:Cut the comm link,
+fleetrep_pirates_weaker,OpenCommLink,"$faction.id == pirates score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName?! Nobody said it was $playerName!"" There is shouting behind the pirate $personRank. ""Listen, big misunderstanding, we thought you were somebody poor.""
+OR
+The pirate $personRank squints at you, then goes pale. ""Oh, rads. It's you. We were just leaving. We were never here.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_pirates_stronger,OpenCommLink,"$faction.id == pirates score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized","$entity.ignorePlayerCommRequests = true 1
+$fleetrepRecognized = true 0
+FireAll PopulateOptions","""Boys, that's $playerName! You know what those ships are worth? You know what the story is worth?"" The pirate $personRank grins. ""Drinks are on you, captain. Out of your hold.""
+OR
+""The great $playerName, all wrapped up for me like a gift. I'm going to hang your nameplate over my bunk.""",,"Fires PopulateOptions like the vanilla rule, which adds quest options such as naming Kanta"
+fleetrep_pirates_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == pirates","unset $fleetrepRecognized
+FireAll PopulateOptions","""And tell everyone in port I ran from $playerName?"" The $personRank thinks about it for slightly too long. ""No. No, they'd never let me hear the end of it.""",,
+fleetrep_pirates_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == pirates","unset $fleetrepRecognized
+FireAll PopulateOptions","""I heard you took on a fleet twice your size and didn't even scratch the paint. I also heard you eat your prisoners."" The $personRank leans in. ""You don't, right?""",,
+fleetrep_independent_weaker,OpenCommLink,"$faction.id == independent score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""I know that name. $playerName."" The $personRank rubs $hisOrHer eyes. ""They do not pay me enough for this.""
+OR
+""Captain $playerName. We've all heard the stories. I was hoping they were just stories.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_independent_stronger,OpenCommLink,"$faction.id == independent score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName, is it? Reputation's a fine thing, but it doesn't stop a torpedo. Last chance to turn around.""
+OR
+""So you're the one they talk about in every bar from here to the rim. You looked bigger in the telling.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_independent_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == independent",,"""Can't do that. I have a contract and a crew that expects to get paid.""",cutCommLink:Cut the comm link,
+fleetrep_independent_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == independent",,"""Depends on who's buying the drinks. In the last one I heard, you had one frigate, no shields, and a bad cold.""",cutCommLink:Cut the comm link,
+fleetrep_uaf_weaker,OpenCommLink,"$faction.id == uaf score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""All stations, that is $playerName's fleet. Get word to the Navy, whatever happens to us!"" The Auroran $personRank salutes, stiffly. ""For the Queen!""
+OR
+""Captain $playerName. We were told that if we ever met you, we should not be alone."" The Auroran $personRank lifts $hisOrHer chin. ""We stand regardless.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_uaf_stronger,OpenCommLink,"$faction.id == uaf score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""Attention, $playerName. The Auroran Navy has studied your battles with great interest. The lesson is over. Surrender immediately.""
+OR
+""So the famous $playerName comes to us. Her Majesty will be pleased to hear how this ends.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_uaf_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == uaf",,"""The Auroran Navy does not lower its flag because someone asked. Not even someone like you.""",cutCommLink:Cut the comm link,
+fleetrep_uaf_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == uaf",,"""Your battles are taught at the academy now. As a warning, mostly."" The $personRank pauses. ""The instructor was a little too fond of them.""",cutCommLink:Cut the comm link,
+fleetrep_default_weaker,OpenCommLink,"$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""Wait. Is that $playerName's fleet?"" The enemy $personRank exchanges a look with someone off-screen. ""We know what you've done to others. We've called for help.""
+OR
+The enemy $personRank recognizes you, and $hisOrHer face falls. ""$playerName. Of all the fleets in the Sector.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_default_stronger,OpenCommLink,"$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName. We've heard about you."" The enemy $personRank does not look impressed. ""Everyone's luck runs out.""
+OR
+""So this is the fleet everyone talks about. We will see what your name is worth, $playerName.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_default_standDown,DialogOptionSelected,$option == fleetrep_standDown,,"""No. Whatever they say about you, we have our orders.""",cutCommLink:Cut the comm link,
+fleetrep_default_heard,DialogOptionSelected,$option == fleetrep_heard,,"""That you win. That is all anyone ever says."" The $personRank reaches for the controls. ""Every streak ends.""",cutCommLink:Cut the comm link,
+fleetrep_lions_guard_weaker,OpenCommLink,"$faction.id == lions_guard score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""You are $playerName."" The Diktat $personRank's eyes flick to someone off-screen. ""I am instructed to say that your so-called victories are fabrications. That is all.""
+OR
+""The Lion's Guard assured us you were a rumor."" The Diktat $personRank swallows. ""Glory to the Supreme Executor, who has surely foreseen this.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_lions_guard_stronger,OpenCommLink,"$faction.id == lions_guard score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""The infamous $playerName. The Supreme Executor will enjoy the recording of your defeat. We will edit it for length.""
+OR
+""$playerName! Your degenerate exploits end here. There will be a parade, and you will not be attending.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_lions_guard_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == lions_guard",,"""The Sindrian Diktat does not stand down. The Sindrian Diktat has never stood down. Officially.""",cutCommLink:Cut the comm link,
+fleetrep_lions_guard_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == lions_guard",,"""Nothing! Reports of your victories are prohibited material."" The $personRank lowers $hisOrHer voice. ""...Did you truly win all of those?""",cutCommLink:Cut the comm link,
+fleetrep_knights_of_ludd_weaker,OpenCommLink,"$faction.id == knights_of_ludd score:3
+$entity.isHostile
+$entity.relativeStrength < 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""They say the captain $playerName leaves only wreckage behind."" The Luddic $personRank bows $hisOrHer head. ""Then we shall meet Ludd today, and we shall meet Him unafraid.""
+OR
+""I know your name, $playerName. The widows speak it. Do what you came to do; our souls are already in His keeping.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_knights_of_ludd_stronger,OpenCommLink,"$faction.id == knights_of_ludd score:3
+$entity.isHostile
+$entity.relativeStrength >= 0
+FleetRepRecognized",$entity.ignorePlayerCommRequests = true 1,"""$playerName. Every victory has fed your pride, and pride is a debt that comes due. Repent while you can.""
+OR
+""So this is the fleet of $playerName, of whom so many tales are told. Providence has set you before us, and Providence does not err.""","fleetrep_standDown:""You know who I am. Stand down.""
+fleetrep_heard:""What have you heard about me?""
+cutCommLink:Cut the comm link",
+fleetrep_knights_of_ludd_standDown,DialogOptionSelected,"$option == fleetrep_standDown
+$faction.id == knights_of_ludd",,"""We stand where Ludd has placed us. It is not yours to dismiss us, nor mine to go.""",cutCommLink:Cut the comm link,
+fleetrep_knights_of_ludd_heard,DialogOptionSelected,"$option == fleetrep_heard
+$faction.id == knights_of_ludd",,"""That Mammon has made you strong. Strength is the least of the virtues, captain. I will pray for you all the same.""",cutCommLink:Cut the comm link,
+fleetrep_pirates_options,PopulateOptions,$fleetrepRecognized,,,"10:fleetrep_standDown:""You know who I am. Stand down.""
+20:fleetrep_heard:""What have you heard about me?""",
