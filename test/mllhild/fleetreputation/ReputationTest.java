@@ -22,6 +22,7 @@ import com.fs.starfarer.api.campaign.ai.CampaignFleetAIAPI;
 import com.fs.starfarer.api.combat.EngagementResultAPI;
 import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.combat.ShipVariantAPI;
+import com.fs.starfarer.api.loading.HullModSpecAPI;
 import com.fs.starfarer.api.fleet.FleetGoal;
 import com.fs.starfarer.api.fleet.FleetMemberAPI;
 import com.fs.starfarer.api.impl.campaign.BattleAutoresolverPluginImpl.FleetAutoresolveData;
@@ -92,12 +93,18 @@ public class ReputationTest {
         final Map<String, Float> settings = new HashMap<String, Float>();
         settings.put("fleetReputation_requiredAdvantage", 1.5f);
         settings.put("fleetReputation_provenMargin", 1.2f);
-        settings.put("fleetReputation_gainPerWin", 0.5f);
+        settings.put("fleetReputation_maxGainPerBattle", 0.05f);
+        settings.put("fleetReputation_maxLossPerBattle", 0.25f);
+        settings.put("fleetReputation_fleeLoss", 0.1f);
+        settings.put("fleetReputation_min", 1f);
+        settings.put("qualityPerDMod", 0.2f);
+        settings.put("qualityPerSMod", 0.3f);
         settings.put("fleetReputation_flagshipWeight", 2f);
         settings.put("fleetReputation_max", 5f);
         Global.setSettings((SettingsAPI) stub(SettingsAPI.class,
                 "getFloat", (Call) a -> settings.getOrDefault(a[0], 0f),
-                "getColor", java.awt.Color.WHITE));
+                "getColor", java.awt.Color.WHITE,
+                "getHullModSpec", stub(HullModSpecAPI.class, "hasTag", true)));
         Global.setFactory((com.fs.starfarer.api.FactoryAPI) stub(com.fs.starfarer.api.FactoryAPI.class));
         Global.setSector((SectorAPI) stub(SectorAPI.class,
                 "getPersistentData", saved,
@@ -111,7 +118,7 @@ public class ReputationTest {
         playerFleet = fleet(own, false);
         CampaignFleetAPI enemy = fleet(enemies, hostile);
         BattleAPI battle = (BattleAPI) stub(BattleAPI.class, "isPlayerInvolved", true,
-                "getPlayerCombined", playerFleet, "getNonPlayerCombined", enemy, "isStationInvolved", station);
+                "getPlayerCombined", playerFleet, "getCombinedFor", (Call) a -> a[0], "getNonPlayerCombined", enemy, "isStationInvolved", station);
         final FleetEncounterContext encounter = new FleetEncounterContext();
         encounter.setBattle(battle);
         openMenu();
@@ -139,9 +146,27 @@ public class ReputationTest {
         return Boolean.TRUE.equals(shownOptions.get(OptionId.AUTORESOLVE_PURSUE));
     }
 
-    static EngagementResultAPI result(BattleAPI battle, boolean won, FleetGoal goal) {
+    static EngagementResultAPI result(BattleAPI battle, boolean won, FleetGoal goal, FleetMemberAPI... lost) {
+        Object own = stub(EngagementResultForFleetAPI.class, "getGoal", goal, "getDisabled", list(lost));
+        Object other = stub(EngagementResultForFleetAPI.class, "getGoal", FleetGoal.ATTACK);
         return (EngagementResultAPI) stub(EngagementResultAPI.class, "getBattle", battle, "didPlayerWin", won,
-                "getWinnerResult", stub(EngagementResultForFleetAPI.class, "getGoal", goal));
+                "getWinnerResult", won ? own : other, "getLoserResult", won ? other : own);
+    }
+
+    static void setReputation(FleetMemberAPI ship, float value) {
+        saved.clear();
+        Map<String, Float> ships = new HashMap<String, Float>();
+        ships.put(ship.getId(), value);
+        saved.put("mllhild_fleetreputation_ships", ships);
+    }
+
+    static float modded(int sMods, int dMods) {
+        List<String> d = new ArrayList<String>();
+        for (int i = 0; i < dMods; i++) d.add("d" + i);
+        Object variant = stub(ShipVariantAPI.class, "getSMods", new java.util.LinkedHashSet<String>(
+                sMods == 0 ? new ArrayList<String>() : java.util.Arrays.asList("a", "b").subList(0, sMods)), "getHullMods", d);
+        return FleetReputation.strength((FleetMemberAPI) stub(FleetMemberAPI.class, "getMemberStrength", 10f,
+                "getVariant", variant, "getFleetData", stub(FleetDataAPI.class, "getFleet", stub(CampaignFleetAPI.class))));
     }
 
     static List<FleetMemberAPI> list(FleetMemberAPI... ships) {
@@ -163,9 +188,10 @@ public class ReputationTest {
             if (offered()) break;
             check(shownOptions.containsKey(OptionId.AUTORESOLVE_PURSUE), "unproven fleet sees the option greyed out");
             script.reportPlayerEngagement(result(battle, true, FleetGoal.ATTACK));
-            if (++fights > 10) break;
+            near(1f + 0.05f * ++fights, FleetReputation.ofPlayerFleet(), "a win adds 0.05");
+            if (fights > 60) break;
         }
-        check(fights >= 1 && fights <= 3, "same fight can be auto-resolved after " + fights + " manual wins");
+        check(fights >= 1 && fights <= 60, "same fight can be auto-resolved after " + fights + " manual wins");
         check(!messages.isEmpty(), "the player is told that reputation rose");
 
         float reputation = FleetReputation.ofPlayerFleet();
@@ -179,16 +205,57 @@ public class ReputationTest {
         script.advance(0f);
         check(!shownOptions.containsKey(OptionId.AUTORESOLVE_PURSUE), "not offered against stations");
 
-        // What must not raise reputation.
+        // Setbacks. Against the pirates a reputation of 2.1 is enough; against "strong" it takes 3.75.
         List<FleetMemberAPI> strong = list(ship("s1", 25f, false, false, false));
-        BattleAPI battle = encounter(own, strong, true, false);
+        setReputation(frigate, 2.5f);
+        BattleAPI battle = encounter(own, pirates, true, false);
+        script.advance(0f);
+        script.reportPlayerEngagement(result(battle, false, FleetGoal.ATTACK, frigate));
+        near(2.25f, FleetReputation.ofPlayerFleet(), "losing a fight reputation covered costs 0.25");
+        script.reportPlayerEngagement(result(battle, false, FleetGoal.ATTACK, frigate));
+        near(2.25f, FleetReputation.ofPlayerFleet(), "one battle is only punished once");
+        setReputation(frigate, 1.875f);
+        battle = encounter(own, strong, true, false);
+        script.advance(0f);
+        script.reportPlayerEngagement(result(battle, false, FleetGoal.ATTACK, frigate));
+        near(1.75f, FleetReputation.ofPlayerFleet(), "losing to an enemy twice beyond reputation costs half");
+        battle = encounter(own, strong, true, false);
         script.advance(0f);
         script.reportPlayerEngagement(result(battle, false, FleetGoal.ATTACK));
-        near(reputation, FleetReputation.ofPlayerFleet(), "a defeat leaves reputation alone");
+        near(1.65f, FleetReputation.ofPlayerFleet(), "retreating without losses costs 0.1");
         battle = encounter(own, strong, true, false);
         script.advance(0f);
         script.reportPlayerEngagement(result(battle, true, FleetGoal.ESCAPE));
-        near(reputation, FleetReputation.ofPlayerFleet(), "escaping is not a win");
+        near(1.55f, FleetReputation.ofPlayerFleet(), "getting away from a pursuit costs 0.1");
+        encounter(own, strong, true, false);
+        shownOptions.put(OptionId.ATTEMPT_TO_DISENGAGE, true);
+        script.advance(0f);
+        near(1.55f, FleetReputation.ofPlayerFleet(), "merely being able to disengage costs nothing");
+        shownOptions.clear();
+        FleetEncounterContext left = (FleetEncounterContext) dialog.getPlugin().getContext();
+        left.getDataFor(playerFleet).setDisengaged(true);
+        script.advance(0f);
+        script.advance(0f);
+        near(1.45f, FleetReputation.ofPlayerFleet(), "disengaging from the menu costs 0.1, once");
+        encounter(own, pirates, true, false);
+        script.advance(0f);
+        shownOptions.clear();
+        left = (FleetEncounterContext) dialog.getPlugin().getContext();
+        left.getDataFor(playerFleet).setDisengaged(true);
+        script.advance(0f);
+        near(1.45f, FleetReputation.ofPlayerFleet(), "letting an enemy go is not fleeing");
+        setReputation(frigate, 1.05f);
+        battle = encounter(own, strong, true, false);
+        script.advance(0f);
+        script.reportPlayerEngagement(result(battle, false, FleetGoal.ATTACK));
+        near(1f, FleetReputation.ofPlayerFleet(), "reputation does not fall below 1");
+        setReputation(frigate, reputation);
+
+        // S-mods and D-mods, with the game's own settings: 0.12 up and 0.08 down on a pristine ship's 1.2.
+        near(12f, modded(0, 0), "pristine ship strength");
+        near(14.4f, modded(2, 0), "S-mods raise ship strength");
+        near(9.6f, modded(0, 3), "D-mods lower ship strength");
+
         battle = encounter(own, list(ship("weak", 1f, false, false, false)), true, false);
         script.advance(0f);
         script.reportPlayerEngagement(result(battle, true, FleetGoal.ATTACK));
@@ -231,8 +298,8 @@ public class ReputationTest {
         List<FleetMemberAPI> pair = list(frigate, ship("new", 10f, false, false, false));
         near((2f * once + 1f) / 3f, FleetReputation.ofFleet(pair), "the flagship counts double");
         near(once, FleetReputation.ofFleet(own), "cargo ships do not dilute reputation");
-        for (int i = 0; i < 50; i++) FleetReputation.recordWin(BattleRating.of(encounter(own, list(ship("x", 900f, false, false, false)), true, false), true));
-        check(FleetReputation.ofPlayerFleet() <= 5f, "reputation is capped");
+        for (int i = 0; i < 200; i++) FleetReputation.recordWin(BattleRating.of(encounter(own, list(ship("x", 900f, false, false, false)), true, false), true));
+        check(Math.abs(FleetReputation.ofPlayerFleet() - 5f) < 0.001f, "reputation is capped at 5");
 
         System.out.println(passed + " checks passed");
     }

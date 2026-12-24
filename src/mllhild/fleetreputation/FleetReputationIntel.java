@@ -74,7 +74,8 @@ public class FleetReputationIntel extends BaseIntelPlugin {
                 opad, h, FleetReputation.format(reputation));
         info.addPara("Fleet strength: %s", opad, h, Misc.getRoundedValueMaxOneAfterDecimal(strength));
         info.addPara("Strength with reputation: %s", 3f, h, Misc.getRoundedValueMaxOneAfterDecimal(strength * reputation));
-        info.addPara("Win battles yourself against opposition stronger than your reputation covers to raise it. Each ship "
+        info.addPara("Win battles yourself against opposition stronger than your reputation covers to raise it. "
+                + "Losing or fleeing from a battle lowers it. Each ship "
                 + "carries its own reputation. Stronger ships count for more, and your flagship counts %s as much as "
                 + "another ship of its strength.", opad, h,
                 Misc.getRoundedValueMaxOneAfterDecimal(FleetReputation.setting("flagshipWeight")) + " times");

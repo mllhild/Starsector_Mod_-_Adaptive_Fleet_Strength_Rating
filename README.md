@@ -4,12 +4,15 @@ A Starsector mod (0.98.5a-RC9). Your fleet's strength rating adapts to the battl
 
 ## What it does
 
-- Each combat ship has a reputation, starting at x1.00. Winning a hard battle yourself raises it.
+- Each combat ship has a reputation, starting at x1.00. Winning a hard battle yourself raises it by up to 0.05.
+- Losing a battle costs up to 0.25: the full amount if your reputation covered that enemy, less the stronger the enemy was. Fleeing costs 0.1. Reputation never drops below x1.00.
+- Fleeing means disengaging from the encounter menu, being pursued, or retreating from combat without losing a ship.
+- Ship strength is the game's own auto-resolve rating. It includes S-mods, D-mods, officers and combat readiness.
 - **Fleet Reputation** is the average over your combat ships, weighted by ship strength. Your flagship counts double. You can see it on the intel screen under "Fleet log".
 - Fleet Reputation multiplies your fleet's strength in auto-resolve.
 - When a hostile fleet stands and fights, the encounter menu now also has "Order your second-in-command to handle it". It is available once your strength times your reputation is at least 1.5 times the enemy's strength. Until then it is greyed out, and its tooltip shows the reputation you need.
 
-Easy wins, defeats, escapes and auto-resolved battles don't change reputation. Civilian ships don't count. Stations and battles already in progress between other fleets can't be auto-resolved this way.
+Easy wins and auto-resolved battles don't change reputation. Civilian ships don't count. Stations and battles already in progress between other fleets can't be auto-resolved this way.
 
 This uses the game's own auto-resolve, which never damages your ships. They still lose combat readiness.
 

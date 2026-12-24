@@ -20,9 +20,24 @@ public final class ReputationMath {
         return Math.max(BASE, Math.min(max, value));
     }
 
-    /** Moves a ship toward the proven value. Never lowers it, so easy wins neither help nor hurt. */
-    public static float afterWin(float current, float proven, float gain) {
+    /** Raises a ship toward the proven value, by at most maxGain. Never lowers it, so easy wins do not hurt. */
+    public static float afterWin(float current, float proven, float maxGain) {
         if (proven <= current) return current;
-        return current + (proven - current) * Math.max(0f, Math.min(1f, gain));
+        // Rounded so that many small gains do not drift just below a threshold.
+        return Math.min(proven, Math.round((current + maxGain) * 10000f) / 10000f);
+    }
+
+    /**
+     * What a defeat costs: all of maxLoss for a fight the fleet's reputation covered, and proportionally less the
+     * further the enemy was beyond that.
+     */
+    public static float defeatLoss(float reputation, float required, float maxLoss) {
+        if (required <= reputation) return maxLoss;
+        return maxLoss * reputation / required;
+    }
+
+    /** Lowers a ship by the given amount, but not below min. */
+    public static float afterLoss(float current, float loss, float min) {
+        return Math.min(current, Math.max(min, current - loss));
     }
 }

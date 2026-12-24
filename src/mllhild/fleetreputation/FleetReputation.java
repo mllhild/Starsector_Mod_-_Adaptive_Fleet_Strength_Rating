@@ -70,11 +70,23 @@ public final class FleetReputation {
     public static void recordWin(BattleRating rating) {
         float proven = ReputationMath.proven(rating.own, rating.allied, rating.enemy,
                 setting("requiredAdvantage"), setting("provenMargin"), setting("max"));
-        float gain = setting("gainPerWin");
+        float maxGain = setting("maxGainPerBattle");
         for (FleetMemberAPI member : rating.playerShips) {
             float current = ofShip(member);
-            float next = ReputationMath.afterWin(current, proven, gain);
+            float next = ReputationMath.afterWin(current, proven, maxGain);
             if (next > current) ships().put(member.getId(), next);
+        }
+    }
+
+    /** Takes reputation from every player ship that counts, after a defeat or after fleeing. */
+    public static void recordSetback(BattleRating rating, boolean fled) {
+        float loss = fled ? setting("fleeLoss")
+                : ReputationMath.defeatLoss(rating.reputation(), rating.requiredReputation(), setting("maxLossPerBattle"));
+        float min = setting("min");
+        for (FleetMemberAPI member : rating.playerShips) {
+            float current = ofShip(member);
+            float next = ReputationMath.afterLoss(current, loss, min);
+            if (next < current) ships().put(member.getId(), next);
         }
     }
 
