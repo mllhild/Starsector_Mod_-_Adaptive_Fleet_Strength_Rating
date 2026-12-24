@@ -1,5 +1,6 @@
 package mllhild.fleetreputation;
 
+import java.awt.Color;
 import java.util.List;
 
 import com.fs.starfarer.api.EveryFrameScript;
@@ -7,6 +8,7 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.BaseCampaignEventListener;
 import com.fs.starfarer.api.campaign.BattleAPI;
 import com.fs.starfarer.api.campaign.CampaignFleetAPI;
+import com.fs.starfarer.api.campaign.EngagementResultForFleetAPI;
 import com.fs.starfarer.api.campaign.InteractionDialogAPI;
 import com.fs.starfarer.api.campaign.OptionPanelAPI;
 import com.fs.starfarer.api.campaign.listeners.CoreAutoresolveListener;
@@ -22,7 +24,7 @@ import com.fs.starfarer.api.util.Misc;
 
 /**
  * Adds the game's own auto-resolve option to the fleet encounter menu, applies reputation to auto-resolve strength,
- * and credits manually won battles.
+ * and changes reputation after battles the player fought or fled from.
  *
  * It works on whatever fleet encounter dialog is open instead of replacing it, so it also works with mods that
  * bring their own version of that dialog, such as Nexerelin.
@@ -33,6 +35,8 @@ public class EncounterScript extends BaseCampaignEventListener implements EveryF
     private BattleRating rating;
     private boolean fought;
     private boolean credited;
+    private boolean penalized;
+    private boolean couldDisengage;
     private boolean autoresolvedBattle;
     private boolean autoresolving;
 
@@ -68,6 +72,7 @@ public class EncounterScript extends BaseCampaignEventListener implements EveryF
         // Rate the fight as it stood before the first engagement.
         if (!fought) rating = BattleRating.of(current, true);
 
+        checkDisengaged(dialog.getOptionPanel(), encounter);
         offerAutoresolve(dialog.getOptionPanel(), encounter);
     }
 
@@ -77,6 +82,8 @@ public class EncounterScript extends BaseCampaignEventListener implements EveryF
         rating = null;
         fought = false;
         credited = false;
+        penalized = false;
+        couldDisengage = false;
         autoresolvedBattle = false;
     }
 
@@ -145,19 +152,69 @@ public class EncounterScript extends BaseCampaignEventListener implements EveryF
         if (rating == null) rating = BattleRating.of(current, false);
         fought = true;
 
-        if (credited || autoresolvedBattle || !result.didPlayerWin()) return;
-        if (result.getWinnerResult().getGoal() == FleetGoal.ESCAPE) return;
-        if (rating.own <= 0f || rating.enemy <= 0f) return;
-        credited = true;
+        couldDisengage = false;
+        if (autoresolvedBattle) return;
 
+        EngagementResultForFleetAPI own = result.didPlayerWin() ? result.getWinnerResult() : result.getLoserResult();
+        if (own.getGoal() == FleetGoal.ESCAPE) {
+            // Pursued while running away. Getting away can be reported as a win, but it is still fleeing.
+            setback(true);
+        } else if (result.didPlayerWin()) {
+            win();
+        } else {
+            // Pulling every ship out before losing any is fleeing; anything else is a defeat.
+            setback(!lostShips(own));
+        }
+    }
+
+    private static boolean lostShips(EngagementResultForFleetAPI side) {
+        for (FleetMemberAPI member : side.getDisabled()) {
+            if (!member.isAlly()) return true;
+        }
+        for (FleetMemberAPI member : side.getDestroyed()) {
+            if (!member.isAlly()) return true;
+        }
+        return false;
+    }
+
+    /** Notices the player disengaging through the encounter menu, which ends the encounter without an engagement. */
+    private void checkDisengaged(OptionPanelAPI options, FleetEncounterContext encounter) {
+        boolean canDisengage = options.hasOption(OptionId.DISENGAGE)
+                || options.hasOption(OptionId.ATTEMPT_TO_DISENGAGE)
+                || options.hasOption(OptionId.CLEAN_DISENGAGE);
+        if (canDisengage) {
+            couldDisengage = true;
+        } else if (couldDisengage && encounter.getDataFor(battle.getPlayerCombined()).disengaged()) {
+            couldDisengage = false;
+            // Leaving after a won engagement is not fleeing.
+            if (!credited) setback(true);
+        }
+    }
+
+    /** At most one gain per battle. */
+    private void win() {
+        if (credited || rating.own <= 0f || rating.enemy <= 0f) return;
+        credited = true;
         float before = rating.reputation();
         FleetReputation.recordWin(rating);
-        float after = rating.reputation();
+        report("increased", Misc.getPositiveHighlightColor(), before);
+    }
 
+    /** At most one loss per battle. */
+    private void setback(boolean fled) {
+        if (penalized || rating.own <= 0f || rating.enemy <= 0f) return;
+        penalized = true;
+        float before = rating.reputation();
+        FleetReputation.recordSetback(rating, fled);
+        report("decreased", Misc.getNegativeHighlightColor(), before);
+    }
+
+    private void report(String change, Color color, float before) {
+        String from = FleetReputation.format(before);
+        String to = FleetReputation.format(rating.reputation());
         InteractionDialogAPI dialog = Global.getSector().getCampaignUI().getCurrentInteractionDialog();
-        if (dialog != null && !FleetReputation.format(before).equals(FleetReputation.format(after))) {
-            dialog.getTextPanel().addPara("Fleet Reputation increased from %s to %s", Misc.getPositiveHighlightColor(),
-                    Misc.getHighlightColor(), FleetReputation.format(before), FleetReputation.format(after));
-        }
+        if (dialog == null || from.equals(to)) return;
+        dialog.getTextPanel().addPara("Fleet Reputation " + change + " from %s to %s", color, Misc.getHighlightColor(),
+                from, to);
     }
 }

@@ -5,11 +5,20 @@
 	# A win teaches your ships to handle fights this much harder than the one just won (1.2 = 20% harder).
 	"fleetReputation_provenMargin":1.2,
 
-	# How far each win moves a ship's reputation toward what that win proved. 1 = one win is enough.
-	"fleetReputation_gainPerWin":0.5,
+	# The most reputation one won battle can add. 0.05 = from x1.00 to x1.05.
+	"fleetReputation_maxGainPerBattle":0.05,
+
+	# The most reputation one lost battle can cost. Losing to an enemy far beyond what your reputation covers costs less.
+	"fleetReputation_maxLossPerBattle":0.25,
+
+	# Reputation lost by fleeing from a battle.
+	"fleetReputation_fleeLoss":0.1,
 
 	# How much more the flagship counts than another ship of the same strength.
 	"fleetReputation_flagshipWeight":2,
+
+	# Lowest reputation a ship can fall to. New ships start at 1.
+	"fleetReputation_min":1,
 
 	# Highest reputation a ship can reach.
 	"fleetReputation_max":5,
